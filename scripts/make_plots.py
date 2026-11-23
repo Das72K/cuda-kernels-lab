@@ -123,13 +123,14 @@ def table_summary(agg, bw, peak, runs):
     l1 = one(agg, "1_vector_add", "GPU kernel", n1)
     l2 = pick(agg, "2_reduction").query("kernel in ['v4 first add on load', 'v5 warp shuffle']") \
                                  .sort_values("gbps").iloc[-1]
-    l3 = one(agg, "3_matmul", "v4 float4 + transposed A")
+    l3 = pick(agg, "3_matmul").query("kernel.str.startswith('v') and not kernel.str.contains('TF32')",
+                                     engine="python").sort_values("gflops").iloc[-1]   # fastest own FP32 version
     rows = [
         ["1 Vector add", f"{n1 / 1e6:.0f}M floats", "memory", f"{l1['gbps']:.0f} GB/s", "—",
          f"{100 * l1['gbps'] / bw:.0f}% of {bw:.0f} GB/s"],
         ["2 Reduction", f"{l2['n'] / 1e6:.1f}M ints", "memory", f"{short(l2['kernel'])}: {l2['gbps']:.0f} GB/s",
          f"{l2['pct_library']:.0f}% of CUB", f"{100 * l2['gbps'] / bw:.0f}% of {bw:.0f} GB/s"],
-        ["3 SGEMM", "n = 2048, FP32", "compute", f"v4: {l3['gflops'] / 1e3:.2f} TFLOPS",
+        ["3 SGEMM", "n = 2048, FP32", "compute", f"{short(l3['kernel'])}: {l3['gflops'] / 1e3:.2f} TFLOPS",
          f"{l3['pct_library']:.0f}% of cuBLAS", f"{100 * l3['gflops'] / peak:.0f}% of {peak / 1e3:.1f} TFLOPS"],
     ]
     if has(agg, "4_blur"):
@@ -204,16 +205,21 @@ def table_level4(agg, bw):
                      "% of DRAM ceiling", "% of NPP speed", "max err", "check"], rows)
 
 
+def sweep_versions(agg):
+    """Every kernel in the size sweep except cuBLAS, sorted by name."""
+    return sorted(k for k in pick(agg, "3_matmul_sweep")["kernel"].unique() if not k.startswith("cuBLAS"))
+
+
 def table_sweep(agg):
+    versions = sweep_versions(agg)
     rows = []
     for n in sorted(pick(agg, "3_matmul_sweep")["n"].unique()):
         ref = one(agg, "3_matmul_sweep", "cuBLAS sgemm", n)
-        v3  = one(agg, "3_matmul_sweep", "v3 register tiling 4x4", n)
-        v4  = one(agg, "3_matmul_sweep", "v4 float4 + transposed A", n)
-        ok  = all(x["passed"] for x in (ref, v3, v4))
-        rows.append([n, f"{ref['gflops']:.0f}", f"{v3['gflops']:.0f} ({v3['pct_library']:.1f}%)",
-                     f"{v4['gflops']:.0f} ({v4['pct_library']:.1f}%)", "PASS" if ok else "**FAIL**"])
-    return md_table(["n", "cuBLAS GFLOPS", "v3 GFLOPS (% cuBLAS)", "v4 GFLOPS (% cuBLAS)", "check"], rows)
+        vs  = [one(agg, "3_matmul_sweep", k, n) for k in versions]
+        ok  = all(x["passed"] for x in (ref, *vs))
+        rows.append([n, f"{ref['gflops']:.0f}", *(f"{v['gflops']:.0f} ({v['pct_library']:.1f}%)" for v in vs),
+                     "PASS" if ok else "**FAIL**"])
+    return md_table(["n", "cuBLAS GFLOPS", *(f"{short(k)} GFLOPS (% cuBLAS)" for k in versions), "check"], rows)
 
 
 # ================================================================== plots
@@ -354,7 +360,9 @@ def plot_transfers(agg, path):
 
 def plot_sweep(agg, peak, path):
     fig, ax = plt.subplots(figsize=(7.5, 4.8))
-    for kernel, style in [("cuBLAS sgemm", "o-"), ("v4 float4 + transposed A", "s-"), ("v3 register tiling 4x4", "^-")]:
+    markers = ["s-", "^-", "v-", "D-", "P-", "X-"]
+    series = [("cuBLAS sgemm", "o-")] + [(k, markers[i % len(markers)]) for i, k in enumerate(sweep_versions(agg))]
+    for kernel, style in series:
         sel = pick(agg, "3_matmul_sweep", kernel).sort_values("n")
         err = np.vstack([sel["gflops"] - sel["gflops_lo"], sel["gflops_hi"] - sel["gflops"]])
         ax.errorbar(sel["n"], sel["gflops"], yerr=err, fmt=style, capsize=3, label=kernel, ms=4)
