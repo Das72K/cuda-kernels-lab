@@ -1,0 +1,8 @@
+title: "From 2% to 99% of cuBLAS: Profile-Guided CUDA Kernel Optimization on a Laptop GPU"
+author: "Dorin Dascălu, University of Bucharest"
+date: "December 2026"
+abstract: |
+  TODO (write last, ~120 words): question, method (measured ceilings, 15-trial medians over 3 runs,
+  Nsight Compute), headline results (memory-bound kernels at ~99% of the measured DRAM ceiling;
+  SGEMM from 2% to ~99% of cuBLAS FP32 in seven versions), and the main lesson (the profiler's
+  occupancy hint pointed the wrong way; halving occupancy gave +29%).
