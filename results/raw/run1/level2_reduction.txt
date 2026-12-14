@@ -5,11 +5,11 @@ n = 33554432 (134.2 MB), block = 256 threads, CPU sum = 151006621
 Times: median of 15 trials (p10/p90 spread), after a time-based GPU warm-up
 
 version                       ms       p10       p90     GB/s   %peak   vs CPU          sum  check
-CPU (1 core)             10.7131    9.9281   11.8914     12.5       -      1.0    151006621   PASS
-CUB DeviceReduce::Sum     0.7201    0.7195    0.7222    186.4   97.1%     14.9    151006621   PASS
-v0 atomicAdd              0.7237    0.7176    0.7292    185.5   96.6%     14.8    151006621   PASS
-v1 tree interleaved       1.7929    1.7905    1.8019     74.9   39.0%      6.0    151006621   PASS
-v2 tree strided           1.2544    1.2536    1.2623    107.0   55.7%      8.5    151006621   PASS
-v3 tree sequential        1.2160    1.2126    1.2183    110.4   57.5%      8.8    151006621   PASS
-v4 first add on load      0.7286    0.7269    0.7368    184.2   95.9%     14.7    151006621   PASS
-v5 warp shuffle           0.7289    0.7257    0.7297    184.1   95.9%     14.7    151006621   PASS
+CPU (1 core)              7.6911    6.7184    8.4390     17.5       -      1.0    151006621   PASS
+CUB DeviceReduce::Sum     0.7409    0.7190    0.7638    181.1   94.3%     10.4    151006621   PASS
+v0 atomicAdd              0.7172    0.7169    0.7203    187.2   97.5%     10.7    151006621   PASS
+v1 tree interleaved       1.7968    1.7952    1.8154     74.7   38.9%      4.3    151006621   PASS
+v2 tree strided           1.2864    1.2558    1.3172    104.3   54.3%      6.0    151006621   PASS
+v3 tree sequential        1.2144    1.2141    1.2563    110.5   57.6%      6.3    151006621   PASS
+v4 first add on load      0.7267    0.7262    0.7286    184.7   96.2%     10.6    151006621   PASS
+v5 warp shuffle           0.7257    0.7252    0.7631    185.0   96.3%     10.6    151006621   PASS

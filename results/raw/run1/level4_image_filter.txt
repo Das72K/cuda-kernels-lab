@@ -5,10 +5,10 @@ image 3840x2160 (8.3 MP), Gaussian 7x7 (sigma 1.5), clamp-to-edge borders, block
 Times: median of 15 trials (p10/p90 spread); GB/s assumes ideal traffic (read + write once)
 
 version                            ms        p10        p90      GB/s    GFLOPS   vs CPU   % NPP    max err  check
-CPU (1 core)                  194.462    193.245    226.597       0.3       4.2      1.0       -   0.00e+00   PASS
-v0 naive                        1.000      0.997      1.001      66.4     813.2    194.5   106.6   2.98e-07   PASS
-v1 constant-memory weights      0.545      0.545      0.547     121.7    1490.2    356.5   195.4   2.98e-07   PASS
-v2 shared tile + halo           0.688      0.687      0.690      96.4    1181.5    282.7   154.9   2.98e-07   PASS
-v3 separable, 2 passes          0.731      0.728      0.732      90.8    1112.4    266.1   145.8   4.77e-07   PASS
-v4 separable, fused smem        0.458      0.457      0.460     144.9    1774.6    424.5   232.7   4.77e-07   PASS
-NPP FilterBorder 7x7            1.066      1.065      1.071      62.3     762.8    182.5   100.0   2.98e-07   PASS
+CPU (1 core)                  125.949    122.238    132.033       0.5       6.5      1.0       -   0.00e+00   PASS
+v0 naive                        0.996      0.996      1.052      66.6     816.0    126.4   107.2   2.98e-07   PASS
+v1 constant-memory weights      0.543      0.543      0.546     122.1    1496.2    231.8   196.5   2.98e-07   PASS
+v2 shared tile + halo           0.692      0.691      0.729      95.9    1174.5    182.0   154.3   2.98e-07   PASS
+v3 separable, 2 passes          0.730      0.727      0.739      90.9    1113.7    172.6   146.3   4.77e-07   PASS
+v4 separable, fused smem        0.462      0.461      0.464     143.6    1758.9    272.5   231.1   4.77e-07   PASS
+NPP FilterBorder 7x7            1.068      1.067      1.073      62.1     761.2    118.0   100.0   2.98e-07   PASS

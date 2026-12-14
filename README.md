@@ -49,12 +49,12 @@ Binaries land in `build/bin/`. Kernels are compiled with `-lineinfo` so Nsight C
 <!-- BEGIN:summary -->
 | Level | Workload | Bound by | Best own kernel | vs library | vs measured ceiling |
 |---|---|---|---|---|---|
-| 1 Vector add | 100M floats | memory | 180 GB/s | — | 96% of 188 GB/s |
-| 2 Reduction | 33.6M ints | memory | v5: 184 GB/s | 99% of CUB | 98% of 188 GB/s |
-| 3 SGEMM | n = 2048, FP32 | compute | v4: 5.82 TFLOPS | 71% of cuBLAS | 44% of 13.1 TFLOPS |
-| 4 Gaussian blur 7×7 | 8.3 MP image | memory | v4: 0.46 ms (145 GB/s eff.) | 2.3× NPP speed | 77% of 188 GB/s |
+| 1 Vector add | 100M floats | memory | 175 GB/s | — | 93% of 188 GB/s |
+| 2 Reduction | 33.6M ints | memory | v5: 185 GB/s | 99% of CUB | 98% of 188 GB/s |
+| 3 SGEMM | n = 2048, FP32 | compute | v6: 8.11 TFLOPS | 99% of cuBLAS | 62% of 13.1 TFLOPS |
+| 4 Gaussian blur 7×7 | 8.3 MP image | memory | v4: 0.46 ms (143 GB/s eff.) | 2.3× NPP speed | 76% of 188 GB/s |
 
-Ceilings measured on this GPU by `bench/peak.cu`: DRAM 187.6 GB/s (best read test), FP32 13.14 TFLOPS (FMA test). All values: median across 3 full runs.
+Ceilings measured on this GPU by `bench/peak.cu`: DRAM 187.8 GB/s (best read test), FP32 13.10 TFLOPS (FMA test). All values: median across 3 full runs.
 <!-- END:summary -->
 
 ![Measured roofline](results/plots/roofline.png)
@@ -64,11 +64,11 @@ Ceilings measured on this GPU by `bench/peak.cu`: DRAM 187.6 GB/s (best read tes
 <!-- BEGIN:peaks -->
 | test | ms (median) | range across runs | result | % of 192 GB/s spec |
 |---|---|---|---|---|
-| copy (read + write) | 6.130 | 6.124–6.141 | 175.2 GB/s | 91.2% |
-| read-only | 2.862 | 2.861–2.863 | 187.6 GB/s | 97.7% |
-| copy unrolled x4 | 6.168 | 6.159–6.174 | 174.1 GB/s | 90.7% |
-| read-only unrolled x4 | 2.861 | 2.860–2.869 | 187.6 GB/s | 97.7% |
-| FMA (FP32) | 2.451 | 2.442–2.453 | 13.14 TFLOPS | — |
+| copy (read + write) | 6.149 | 6.137–6.464 | 174.6 GB/s | 90.9% |
+| read-only | 2.860 | 2.859–3.000 | 187.7 GB/s | 97.8% |
+| copy unrolled x4 | 6.165 | 6.164–6.166 | 174.2 GB/s | 90.7% |
+| read-only unrolled x4 | 2.859 | 2.859–2.863 | 187.8 GB/s | 97.8% |
+| FMA (FP32) | 2.460 | 2.452–2.460 | 13.10 TFLOPS | — |
 <!-- END:peaks -->
 
 ## How to reproduce
@@ -113,13 +113,13 @@ laptop plugged in. CPU baseline = single-threaded loop.
 <!-- BEGIN:level1 -->
 | n | CPU ms | kernel ms | kernel GB/s | kernel vs CPU | total ms (pageable) | vs CPU | total ms (pinned) | vs CPU | check |
 |---|---|---|---|---|---|---|---|---|---|
-| 1,000 | 0.0001 | 0.0079 | 1.5 | 0.0× | 0.115 | 0.00× | 0.135 | 0.00× | PASS |
-| 10,000 | 0.0012 | 0.0085 | 14.1 | 0.1× | 0.097 | 0.01× | 0.159 | 0.01× | PASS |
-| 100,000 | 0.0174 | 0.0081 | 147.9 | 2.1× | 0.320 | 0.05× | 0.257 | 0.07× | PASS |
-| 1,000,000 | 0.5619 | 0.0114 | 1055.0 | 49.4× | 1.884 | 0.30× | 1.300 | 0.43× | PASS |
-| 10,000,000 | 7.0931 | 0.6690 | 179.4 | 10.6× | 18.184 | 0.39× | 10.623 | 0.67× | PASS |
-| 50,000,000 | 34.7206 | 3.5119 | 170.8 | 9.9× | 91.051 | 0.38× | 54.640 | 0.64× | PASS |
-| 100,000,000 | 71.5206 | 6.6606 | 180.2 | 10.7× | 178.178 | 0.40× | 105.020 | 0.68× | PASS |
+| 1,000 | 0.0001 | 0.0061 | 2.0 | 0.0× | 0.078 | 0.00× | 0.116 | 0.00× | PASS |
+| 10,000 | 0.0008 | 0.0072 | 16.8 | 0.1× | 0.087 | 0.01× | 0.104 | 0.01× | PASS |
+| 100,000 | 0.0106 | 0.0060 | 199.9 | 1.8× | 0.282 | 0.04× | 0.219 | 0.05× | PASS |
+| 1,000,000 | 0.3185 | 0.0138 | 868.6 | 23.1× | 1.620 | 0.20× | 1.208 | 0.26× | PASS |
+| 10,000,000 | 5.2410 | 0.6657 | 180.3 | 7.9× | 15.786 | 0.33× | 11.882 | 0.44× | PASS |
+| 50,000,000 | 26.0831 | 3.5171 | 170.6 | 7.4× | 79.213 | 0.33× | 50.863 | 0.51× | PASS |
+| 100,000,000 | 54.5801 | 6.8695 | 174.7 | 7.9× | 161.359 | 0.34× | 109.062 | 0.50× | PASS |
 <!-- END:level1 -->
 
 ![Level 1 transfers](results/plots/level1_transfers.png)
@@ -156,14 +156,14 @@ peak DRAM bandwidth: measured ceilings (see Measured ceilings).
 <!-- BEGIN:level2 -->
 | version | ms (median) | range across runs | GB/s | % of measured ceiling | % of CUB | check |
 |---|---|---|---|---|---|---|
-| CPU (1 core) | 11.8881 | 10.7131–12.7918 | 11.3 | — | — | PASS |
-| v0 atomicAdd | 0.7186 | 0.7186–0.7237 | 186.8 | 99.5% | 100.5% | PASS |
-| v1 tree interleaved | 1.7963 | 1.7929–1.8003 | 74.7 | 39.8% | 40.2% | PASS |
-| v2 tree strided | 1.2576 | 1.2544–1.2579 | 106.7 | 56.9% | 57.4% | PASS |
-| v3 tree sequential | 1.2160 | 1.2159–1.2194 | 110.4 | 58.8% | 59.3% | PASS |
-| v4 first add on load | 0.7303 | 0.7286–0.7305 | 183.8 | 98.0% | 98.9% | PASS |
-| v5 warp shuffle | 0.7289 | 0.7265–0.7304 | 184.1 | 98.1% | 99.0% | PASS |
-| CUB DeviceReduce::Sum | 0.7221 | 0.7201–0.7228 | 185.9 | 99.1% | 100.0% | PASS |
+| CPU (1 core) | 7.8021 | 7.6911–8.1069 | 17.2 | — | — | PASS |
+| v0 atomicAdd | 0.7178 | 0.7172–0.7197 | 187.0 | 99.6% | 100.5% | PASS |
+| v1 tree interleaved | 1.7968 | 1.7954–1.7992 | 74.7 | 39.8% | 40.2% | PASS |
+| v2 tree strided | 1.2596 | 1.2573–1.2864 | 106.6 | 56.7% | 57.3% | PASS |
+| v3 tree sequential | 1.2154 | 1.2144–1.2175 | 110.4 | 58.8% | 59.3% | PASS |
+| v4 first add on load | 0.7285 | 0.7267–0.7286 | 184.2 | 98.1% | 99.0% | PASS |
+| v5 warp shuffle | 0.7260 | 0.7257–0.7265 | 184.9 | 98.5% | 99.3% | PASS |
+| CUB DeviceReduce::Sum | 0.7211 | 0.7210–0.7409 | 186.1 | 99.1% | 100.0% | PASS |
 <!-- END:level2 -->
 
 ![Level 2 ladder](results/plots/level2_ladder.png)
@@ -200,25 +200,27 @@ after a 500 ms GPU warm-up; CPU baseline: 5 trials of one run each, timed after 
 <!-- BEGIN:level3 -->
 | version | ms (median) | range across runs | GFLOPS | % of FP32 ceiling | % of cuBLAS | max err | check |
 |---|---|---|---|---|---|---|---|
-| CPU (1 core, ikj) | 2338.222 | 2236.766–2392.701 | 7 | — | — | 3.8e-05 | PASS |
-| v0 naive (uncoalesced) | 85.549 | 85.089–85.564 | 201 | 1.5% | 2.4% | 0.0e+00 | PASS |
-| v1 naive (coalesced) | 20.168 | 20.105–20.182 | 852 | 6.5% | 10.4% | 0.0e+00 | PASS |
-| v2 tiled (shared mem) | 15.489 | 15.489–15.500 | 1109 | 8.4% | 13.5% | 0.0e+00 | PASS |
-| v3 register tiling 4x4 | 3.106 | 3.089–3.107 | 5532 | 42.1% | 67.3% | 0.0e+00 | PASS |
-| v4 float4 + transposed A | 2.950 | 2.939–2.951 | 5824 | 44.3% | 70.9% | 0.0e+00 | PASS |
-| cuBLAS sgemm (reference) | 2.091 | 2.089–2.100 | 8217 | 62.5% | 100.0% | 0.0e+00 | PASS |
-| cuBLAS TF32 Tensor Cores | 1.344 | 1.342–1.353 | 12783 | — | 155.4% | 2.0e-02 | PASS |
+| CPU (1 core, ikj) | 1602.746 | 1594.252–1675.160 | 11 | — | — | 3.8e-05 | PASS |
+| v0 naive (uncoalesced) | 85.599 | 85.550–86.100 | 201 | 1.5% | 2.4% | 0.0e+00 | PASS |
+| v1 naive (coalesced) | 20.268 | 20.173–20.278 | 848 | 6.5% | 10.3% | 0.0e+00 | PASS |
+| v2 tiled (shared mem) | 15.563 | 15.483–15.569 | 1104 | 8.4% | 13.5% | 0.0e+00 | PASS |
+| v3 register tiling 4x4 | 3.103 | 3.102–3.107 | 5537 | 42.3% | 67.2% | 0.0e+00 | PASS |
+| v4 float4 + transposed A | 2.950 | 2.949–2.966 | 5823 | 44.5% | 70.6% | 0.0e+00 | PASS |
+| v5 8x8 tile, float4 | 2.292 | 2.290–2.296 | 7495 | 57.2% | 91.0% | 0.0e+00 | PASS |
+| v6 8x8, conflict-free B | 2.119 | 2.113–2.120 | 8107 | 61.9% | 98.6% | 0.0e+00 | PASS |
+| cuBLAS sgemm (reference) | 2.084 | 2.084–2.140 | 8242 | 62.9% | 100.0% | 0.0e+00 | PASS |
+| cuBLAS TF32 Tensor Cores | 1.350 | 1.347–1.353 | 12725 | — | 154.4% | 2.0e-02 | PASS |
 <!-- END:level3 -->
 
 Size sweep: GFLOPS (% of cuBLAS)
 
 <!-- BEGIN:level3_sweep -->
-| n | cuBLAS GFLOPS | v3 GFLOPS (% cuBLAS) | v4 GFLOPS (% cuBLAS) | check |
-|---|---|---|---|---|
-| 512 | 5439 | 3926 (72.1%) | 4323 (79.0%) | PASS |
-| 1024 | 7462 | 5314 (71.3%) | 5673 (76.0%) | PASS |
-| 2048 | 8220 | 5512 (67.2%) | 5810 (70.6%) | PASS |
-| 4096 | 8368 | 5355 (64.0%) | 5461 (65.3%) | PASS |
+| n | cuBLAS GFLOPS | v3 GFLOPS (% cuBLAS) | v4 GFLOPS (% cuBLAS) | v5 GFLOPS (% cuBLAS) | v6 GFLOPS (% cuBLAS) | check |
+|---|---|---|---|---|---|---|
+| 512 | 5445 | 3910 (71.8%) | 4312 (79.2%) | 4741 (86.9%) | 5178 (95.1%) | PASS |
+| 1024 | 7521 | 5294 (70.4%) | 5648 (75.1%) | 5941 (79.0%) | 6501 (86.4%) | PASS |
+| 2048 | 8182 | 5508 (67.2%) | 5794 (70.8%) | 7463 (91.2%) | 8105 (99.1%) | PASS |
+| 4096 | 8176 | 5347 (65.4%) | 5456 (66.8%) | 7321 (89.5%) | 7656 (94.2%) | PASS |
 <!-- END:level3_sweep -->
 
 ![Level 3 ladder](results/plots/level3_ladder.png)
@@ -263,13 +265,13 @@ compared on the same job; the library reference is NPP `nppiFilterBorder_32f_C1R
 <!-- BEGIN:level4 -->
 | version | ms (median) | range across runs | effective GB/s | % of DRAM ceiling | % of NPP speed | max err | check |
 |---|---|---|---|---|---|---|---|
-| CPU (1 core) | 194.462 | 194.404–195.365 | 0.3 | — | — | 0.0e+00 | PASS |
-| v0 naive | 0.997 | 0.997–1.000 | 66.6 | 35.5% | 106.9% | 3.0e-07 | PASS |
-| v1 constant-memory weights | 0.546 | 0.545–0.547 | 121.4 | 64.7% | 195.4% | 3.0e-07 | PASS |
-| v2 shared tile + halo | 0.692 | 0.688–0.693 | 95.8 | 51.1% | 154.3% | 3.0e-07 | PASS |
-| v3 separable, 2 passes | 0.729 | 0.729–0.731 | 91.0 | 48.5% | 146.2% | 4.8e-07 | PASS |
-| v4 separable, fused smem | 0.458 | 0.455–0.461 | 144.9 | 77.2% | 232.7% | 4.8e-07 | PASS |
-| NPP FilterBorder 7x7 | 1.066 | 1.066–1.068 | 62.2 | 33.2% | 100.0% | 3.0e-07 | PASS |
+| CPU (1 core) | 121.012 | 120.526–125.949 | 0.5 | — | — | 0.0e+00 | PASS |
+| v0 naive | 1.052 | 0.996–1.104 | 63.1 | 33.6% | 102.0% | 3.0e-07 | PASS |
+| v1 constant-memory weights | 0.547 | 0.543–0.562 | 121.4 | 64.7% | 196.5% | 3.0e-07 | PASS |
+| v2 shared tile + halo | 0.694 | 0.692–0.710 | 95.6 | 50.9% | 154.3% | 3.0e-07 | PASS |
+| v3 separable, 2 passes | 0.730 | 0.730–0.762 | 90.9 | 48.4% | 146.3% | 4.8e-07 | PASS |
+| v4 separable, fused smem | 0.464 | 0.462–0.505 | 143.0 | 76.1% | 230.3% | 4.8e-07 | PASS |
+| NPP FilterBorder 7x7 | 1.069 | 1.068–1.125 | 62.1 | 33.1% | 100.0% | 3.0e-07 | PASS |
 <!-- END:level4 -->
 
 ![Level 4 ladder](results/plots/level4_ladder.png)
