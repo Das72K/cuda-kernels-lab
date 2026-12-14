@@ -36,3 +36,6 @@ Thumbs.db
 
 # Original photos (only the processed data/test_image.png is committed)
 data/source.*
+
+# Generated report (build with scripts/build_report.sh)
+docs/report.pdf

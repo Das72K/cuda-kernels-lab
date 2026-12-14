@@ -5,20 +5,22 @@ n = 2048 (16.8 MB per matrix), 17.18 GFLOP per multiply, block = 16x16
 Times: median of 15 trials (p10/p90 spread); %peak uses the driver-reported clock
 
 version                            ms        p10        p90     GFLOPS   %peak  % cuBLAS    max err  check
-cuBLAS sgemm (reference)        2.091      2.081      2.115     8216.9   78.1%    100.0%   0.00e+00   PASS
-v0 naive (uncoalesced)         85.549     85.520     85.583      200.8    1.9%      2.4%   0.00e+00   PASS
-v1 naive (coalesced)           20.168     20.163     20.207      851.9    8.1%     10.4%   0.00e+00   PASS
-v2 tiled (shared mem)          15.489     15.484     15.584     1109.2   10.5%     13.5%   0.00e+00   PASS
-v3 register tiling 4x4          3.106      3.102      3.114     5532.0   52.6%     67.3%   0.00e+00   PASS
-v4 float4 + transposed A        2.950      2.948      2.960     5823.9   55.4%     70.9%   0.00e+00   PASS
-cuBLAS TF32 Tensor Cores        1.353      1.342      1.367    12693.3       -    154.5%   2.01e-02   PASS
+cuBLAS sgemm (reference)        2.140      2.095      2.213     8029.7   76.3%    100.0%   0.00e+00   PASS
+v0 naive (uncoalesced)         86.100     85.993     89.511      199.5    1.9%      2.5%   0.00e+00   PASS
+v1 naive (coalesced)           20.268     20.261     21.452      847.6    8.1%     10.6%   0.00e+00   PASS
+v2 tiled (shared mem)          15.563     15.555     15.631     1103.9   10.5%     13.7%   0.00e+00   PASS
+v3 register tiling 4x4          3.102      3.101      3.112     5538.4   52.6%     69.0%   0.00e+00   PASS
+v4 float4 + transposed A        2.949      2.946      2.956     5826.4   55.4%     72.6%   0.00e+00   PASS
+v5 8x8 tile, float4             2.292      2.290      2.386     7495.2   71.2%     93.3%   0.00e+00   PASS
+v6 8x8, conflict-free B         2.120      2.118      2.125     8103.4   77.0%    100.9%   0.00e+00   PASS
+cuBLAS TF32 Tensor Cores        1.347      1.345      1.351    12751.1       -    158.8%   2.01e-02   PASS
 
 Size sweep: GFLOPS (% of cuBLAS)
-       n       cuBLAS                     v3                     v4  check
-     512       5482.7        3925.7 ( 71.6%)        4322.8 ( 78.8%)   PASS
-    1024       7462.1        5316.9 ( 71.3%)        5675.6 ( 76.1%)   PASS
-    2048       8234.0        5511.6 ( 66.9%)        5809.8 ( 70.6%)   PASS
-    4096       8368.2        5353.1 ( 64.0%)        5461.1 ( 65.3%)   PASS
+       n       cuBLAS                     v3                     v4                     v5                     v6  check
+     512       5444.7        3910.5 ( 71.8%)        4312.5 ( 79.2%)        4741.4 ( 87.1%)        5177.7 ( 95.1%)   PASS
+    1024       7500.8        5293.8 ( 70.6%)        5648.6 ( 75.3%)        5940.9 ( 79.2%)        6512.9 ( 86.8%)   PASS
+    2048       8196.9        5507.5 ( 67.2%)        5788.8 ( 70.6%)        7463.2 ( 91.0%)        8105.0 ( 98.9%)   PASS
+    4096       8124.1        5355.0 ( 65.9%)        5455.8 ( 67.2%)        7321.1 ( 90.1%)        7656.0 ( 94.2%)   PASS
 
 CPU baseline (timed after all GPU measurements):
-CPU (1 core, ikj)            2392.701   2302.119   2583.628        7.2       -      0.1%   3.81e-05   PASS
+CPU (1 core, ikj)            1602.746   1574.181   1984.184       10.7       -      0.1%   3.81e-05   PASS
