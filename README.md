@@ -233,17 +233,26 @@ Size sweep: GFLOPS (% of cuBLAS)
 
 ### Findings
 
-- **The optimization ladder:** coalescing (v0 → v1) 4.2×; shared-memory tiling (v1 → v2) only 1.30×, because
-  the inner loop then needs two shared-memory loads per FMA and the bottleneck moves to shared memory;
-  2D register tiling with a 4×4 outer product per thread (v2 → v3) 5.0×; vectorized `float4` shared loads
-  with a transposed, padded A tile (v3 → v4) 1.05×, consistent in all 3 runs.
-- **Where v4 stands:** ~5.8 TFLOPS, ~71% of cuBLAS FP32 and ~44% of the measured 13.2 TFLOPS FP32 ceiling
-  (cuBLAS itself reaches ~63%). The gap to cuBLAS grows with size, from ~79% at n = 512 to ~65% at
-  n = 4096; larger per-thread tiles and double buffering are the likely difference (to be confirmed with
-  Nsight Compute).
-- **Tensor Cores:** cuBLAS in TF32 mode reaches ~12.8 TFLOPS (~1.55× FP32 cuBLAS) at the cost of precision
-  (max error 2e-2 vs 0 for FP32).
-- **Exact match with cuBLAS:** v0–v4 match cuBLAS bit for bit (max error 0) because they accumulate each
+- **The optimization ladder:** coalescing (v0 → v1) 4.2×; shared-memory tiling (v1 → v2) only 1.30×,
+  because the inner loop then needs two shared-memory loads per FMA; 2D register tiling with a 4×4 outer
+  product per thread (v2 → v3) 5.0×; vectorized `float4` loads from a transposed, padded A tile
+  (v3 → v4) 1.05×; an 8×8 register tile per thread (v4 → v5) 1.29×; a bank-conflict-free B mapping
+  (v5 → v6) 1.08×.
+- **Where v6 stands:** 8.1 TFLOPS, 98.6% of cuBLAS FP32 and 62% of the measured 13.1 TFLOPS FP32
+  ceiling (cuBLAS: 63%).
+- **Profile-guided steps (Nsight Compute, details in `docs/profiling-notes.md`):** v4 was shared-memory
+  bound, not occupancy bound (L1/TEX 86%, MIO throttle the top stall). Nsight suggested raising
+  occupancy; v5 did the opposite, halving occupancy (65% → 32%) for an 8×8 register tile that halves
+  shared traffic per FMA, and ran 29% faster. v5 then showed 33.5 M shared-load bank conflicts: its
+  B-fragment loads used a stride of 8 floats, so a warp hit only 4 of 8 bank groups. v6 reads two groups
+  of 4 columns 64 apart, which brings conflicts to 0 and L1/TEX from 83% to 59%.
+- **Size sweep:** v6 reaches 94–99% of cuBLAS for n ≥ 2048. At n = 1024 it reaches 80% of its own
+  n = 2048 speed, exactly the wave-quantization bound: 64 blocks of 128×128 on 40 concurrent slots
+  (20 SMs × 2) is 1.6 waves. cuBLAS avoids this with smaller tiles and split-K at small sizes
+  (grid.z = 2 at n = 512 and 7 at n = 1024, in `results/profile/level3_matmul.csv`).
+- **Tensor Cores:** cuBLAS in TF32 mode reaches ~12.7 TFLOPS (~1.54× FP32 cuBLAS) at the cost of
+  precision (max error 2e-2 vs 0 for FP32).
+- **Exact match with cuBLAS:** v0–v6 match cuBLAS bit for bit (max error 0) because they accumulate each
   output in the same k order with fused multiply-adds; the CPU loop does not fuse and differs by ~4e-5.
 
 ### How to run
